@@ -36,3 +36,18 @@
 - **Community Suggestions & Voting:** Enables youth and residents to propose community projects and vote on suggested programs, helping SK officials prioritize initiatives based on community needs.
 - **Budget Analytics Dashboard:** Provides visual reports showing budget distribution by category, expenditure trends, and remaining funds to support sound financial planning.
 - **Comment and Feedback:** Gives youth and the public a space to contribute project ideas and post comments or questions regarding unclear financial or project statements.
+
+---
+
+## Technologies Used
+
+
+---
+
+## Team Members and Roles
+| Members | Roles |
+| --- | --- |
+| Carandang, Mary Yvonne C. | |
+| Carro, John Kristian Shine D. | |
+| Deblois, Brian | |
+| Dorado, John Leonard | |
