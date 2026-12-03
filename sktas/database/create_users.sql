@@ -1,0 +1,3 @@
+-- User account and authentication schema
+-- Run against an existing sktas_db database.
+-- Execute only once.
