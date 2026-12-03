@@ -106,6 +106,30 @@ public SecurityFilterChain securityFilterChain(
                         "/api/officers/*/status"
                 ).hasRole("CHAIRPERSON")
 
+                // Receipt management permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/receipts/expense/*"
+).hasRole("TREASURER")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/receipts/expense/*"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "TREASURER",
+        "SECRETARY"
+)
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/receipts/*/download"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "TREASURER",
+        "SECRETARY"
+)
+
                 .anyRequest().denyAll()
             )
 
