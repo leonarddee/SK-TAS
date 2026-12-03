@@ -172,6 +172,30 @@ public SecurityFilterChain securityFilterChain(
         "/api/suggestions/*/votes/me"
 ).hasRole("RESIDENT")
 
+// Project feedback permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/feedback/project/*"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*/summary"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*/me"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "SECRETARY"
+)
+
                 .anyRequest().denyAll()
             )
 
