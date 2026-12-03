@@ -4,6 +4,7 @@ package com.skrrt.sktas.controller;
 import com.skrrt.sktas.model.Project;
 import com.skrrt.sktas.repository.ProjectRepository;
 import com.skrrt.sktas.repository.ExpenseRepository;
+import com.skrrt.sktas.repository.FeedbackRepository;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -20,19 +21,23 @@ public class ProjectController {
 
     private final ProjectRepository projectRepository;
     private final ExpenseRepository expenseRepository;
+    private final FeedbackRepository feedbackRepository;
 
     // Constructor
     public ProjectController(
             ProjectRepository projectRepository,
-            ExpenseRepository expenseRepository) {
+            ExpenseRepository expenseRepository,
+            FeedbackRepository feedbackRepository) {
 
         this.projectRepository = projectRepository;
         this.expenseRepository = expenseRepository;
+        this.feedbackRepository = feedbackRepository;
     }
 
     // READ - Retrieve all projects
     @GetMapping
     public List<Project> getAllProjects() {
+
         return projectRepository.findAll();
     }
 
@@ -69,7 +74,8 @@ public class ProjectController {
 
         Project project = findProjectForUpdate(id);
 
-        BigDecimal totalExpenses = expenseRepository.getTotalExpensesByProjectId(id);
+        BigDecimal totalExpenses =
+                expenseRepository.getTotalExpensesByProjectId(id);
 
         // Prevent budget reductions below recorded expenses
         if (updatedProject.getAllocatedBudget()
@@ -80,10 +86,17 @@ public class ProjectController {
                     "Allocated budget cannot be lower than recorded expenses");
         }
 
-        project.setProjectName(updatedProject.getProjectName());
-        project.setDescription(updatedProject.getDescription());
-        project.setAllocatedBudget(updatedProject.getAllocatedBudget());
-        project.setStatus(updatedProject.getStatus());
+        project.setProjectName(
+                updatedProject.getProjectName());
+
+        project.setDescription(
+                updatedProject.getDescription());
+
+        project.setAllocatedBudget(
+                updatedProject.getAllocatedBudget());
+
+        project.setStatus(
+                updatedProject.getStatus());
 
         return projectRepository.save(project);
     }
@@ -103,6 +116,14 @@ public class ProjectController {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Cannot delete a project with recorded expenses");
+        }
+
+        // Prevent deletion of projects with resident feedback
+        if (feedbackRepository.existsByProjectId(id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a project with resident feedback");
         }
 
         projectRepository.delete(project);
