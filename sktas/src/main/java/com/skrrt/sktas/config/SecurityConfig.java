@@ -156,6 +156,22 @@ public SecurityFilterChain securityFilterChain(
         "/api/suggestions/*/review"
 ).hasRole("CHAIRPERSON")
 
+// Community voting permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/suggestions/*/votes"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/*/votes"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/*/votes/me"
+).hasRole("RESIDENT")
+
                 .anyRequest().denyAll()
             )
 
