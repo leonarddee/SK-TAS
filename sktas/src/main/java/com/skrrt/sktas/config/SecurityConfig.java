@@ -130,6 +130,32 @@ public SecurityFilterChain securityFilterChain(
         "SECRETARY"
 )
 
+// Resident suggestion permissions
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/suggestions"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/mine"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/review"
+).hasRole("CHAIRPERSON")
+
+.requestMatchers(
+        HttpMethod.PATCH,
+        "/api/suggestions/*/review"
+).hasRole("CHAIRPERSON")
+
                 .anyRequest().denyAll()
             )
 
