@@ -5,6 +5,7 @@ import com.skrrt.sktas.model.Expense;
 import com.skrrt.sktas.model.Project;
 import com.skrrt.sktas.repository.ExpenseRepository;
 import com.skrrt.sktas.repository.ProjectRepository;
+import com.skrrt.sktas.repository.ReceiptRepository;
 import com.skrrt.sktas.dto.ExpenseRequest;
 import com.skrrt.sktas.dto.ExpenseResponse;
 
@@ -23,19 +24,23 @@ public class ExpenseController {
 
     private final ExpenseRepository expenseRepository;
     private final ProjectRepository projectRepository;
+    private final ReceiptRepository receiptRepository;
 
     // Constructor
     public ExpenseController(
             ExpenseRepository expenseRepository,
-            ProjectRepository projectRepository) {
+            ProjectRepository projectRepository,
+            ReceiptRepository receiptRepository) {
 
         this.expenseRepository = expenseRepository;
         this.projectRepository = projectRepository;
+        this.receiptRepository = receiptRepository;
     }
 
     // READ - Retrieve all expenses
     @GetMapping
     public List<ExpenseResponse> getAllExpenses() {
+
         return expenseRepository.findAll()
                 .stream()
                 .map(this::toResponse)
@@ -100,6 +105,15 @@ public class ExpenseController {
 
         Expense expense = findExpenseForUpdate(id);
 
+        // Protect expenses with supporting receipts
+        if (receiptRepository.existsByExpenseId(id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot modify an expense with attached receipts"
+            );
+        }
+
         Long sourceProjectId =
                 expense.getProject().getProjectId();
 
@@ -146,6 +160,15 @@ public class ExpenseController {
 
         Expense expense = findExpenseForUpdate(id);
 
+        // Preserve expenses with supporting receipts
+        if (receiptRepository.existsByExpenseId(id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete an expense with attached receipts"
+            );
+        }
+
         findProjectForUpdate(
                 expense.getProject().getProjectId());
 
@@ -154,6 +177,7 @@ public class ExpenseController {
 
     // Helper - Find an expense
     private Expense findExpense(Long id) {
+
         return expenseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -162,6 +186,7 @@ public class ExpenseController {
 
     // Helper - Find a project
     private Project findProject(Long id) {
+
         return projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -170,6 +195,7 @@ public class ExpenseController {
 
     // Helper - Find and lock a project
     private Project findProjectForUpdate(Long id) {
+
         return projectRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -178,6 +204,7 @@ public class ExpenseController {
 
     // Helper - Find and lock an expense
     private Expense findExpenseForUpdate(Long id) {
+
         return expenseRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,

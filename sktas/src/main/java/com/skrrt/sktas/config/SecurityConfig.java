@@ -106,6 +106,96 @@ public SecurityFilterChain securityFilterChain(
                         "/api/officers/*/status"
                 ).hasRole("CHAIRPERSON")
 
+                // Receipt management permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/receipts/expense/*"
+).hasRole("TREASURER")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/receipts/expense/*"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "TREASURER",
+        "SECRETARY"
+)
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/receipts/*/download"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "TREASURER",
+        "SECRETARY"
+)
+
+// Resident suggestion permissions
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/suggestions"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/mine"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/review"
+).hasRole("CHAIRPERSON")
+
+.requestMatchers(
+        HttpMethod.PATCH,
+        "/api/suggestions/*/review"
+).hasRole("CHAIRPERSON")
+
+// Community voting permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/suggestions/*/votes"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/*/votes"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/suggestions/*/votes/me"
+).hasRole("RESIDENT")
+
+// Project feedback permissions
+.requestMatchers(
+        HttpMethod.POST,
+        "/api/feedback/project/*"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*/summary"
+).permitAll()
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*/me"
+).hasRole("RESIDENT")
+
+.requestMatchers(
+        HttpMethod.GET,
+        "/api/feedback/project/*"
+).hasAnyRole(
+        "CHAIRPERSON",
+        "SECRETARY"
+)
+
                 .anyRequest().denyAll()
             )
 
